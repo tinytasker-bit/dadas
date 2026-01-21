@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Singularity Editor</title>
+    <style type="text/css">
+        @import url('https://fonts.googleapis.com/css2?family=Tilt+Neon&display=swap');
+
+        :root {
+            --bg-color: #161616;
+            --text-color: #fefefe;
+            --accent-color: #E6E6FA;
+            --hover-color: #3A3A3A;
+            --border-color: #00000000;
+            --secondary-bg: #da70d6;
+            --secondary-text: #E6E6FA;
+            --pressed-color: #4A4A4A;
+        }
+
+        html.theme-light {
+            --bg-color: #F5F5F5;
+            --text-color: #000000;
+            --accent-color: #0066CC;
+            --hover-color: #E0E0E0;
+            --border-color: #CCCCCC;
+            --secondary-bg: #FFFFFF;
+            --secondary-text: #666666;
+            --pressed-color: #D0D0D0;
+        }
+
+        html.theme-blue {
+            --bg-color: #1a2f4a;
+            --text-color: #E6F3FF;
+            --accent-color: #66B2FF;
+            --hover-color: #2a4a6f;
+            --border-color: #4a7db8;
+            --secondary-bg: #1e3a5f;
+            --secondary-text: #5a8fb8;
+            --pressed-color: #3a5a7f;
+        }
+
+        html.theme-green {
+            --bg-color: #153f26;
+            --text-color: #E6FFE6;
+            --accent-color: #66FF66;
+            --hover-color: #2a5a3a;
+            --border-color: #4ab84a;
+            --secondary-bg: #1a4a2e;
+            --secondary-text: #5ab85a;
+            --pressed-color: #3a6a4a;
+        }
+
+        html.theme-purple {
+            --bg-color: #3f153f;
+            --text-color: #FFE6FF;
+            --accent-color: #BB66FF;
+            --hover-color: #5a2a5a;
+            --border-color: #b84ab8;
+            --secondary-bg: #4a1a4a;
+            --secondary-text: #b85ab8;
+            --pressed-color: #6a3a6a;
+        }
+
+        html.theme-red {
+            --bg-color: #3f1515;
+            --text-color: #FFE6E6;
+            --accent-color: #FF6666;
+            --hover-color: #5a2a2a;
+            --border-color: #b84a4a;
+            --secondary-bg: #4a1a1a;
+            --secondary-text: #b85a5a;
+            --pressed-color: #6a3a3a;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            background: var(--bg-color) !important;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Tilt Neon', Consolas, 'Courier New', monospace;
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        #main-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+            background: var(--bg-color);
+        }
+
+        #tab-bar {
+            background: transparent !important;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            padding: 0 6px 0 0;
+            gap: 3px;
+            border-bottom: 1px solid var(--border-color);
+            overflow-x: auto;
+            overflow-y: hidden;
+            white-space: nowrap;
+            transition: border-color 0.3s ease;
+        }
+
+        #tab-bar::-webkit-scrollbar {
+            height: 5px;
+        }
+
+        #tab-bar::-webkit-scrollbar-track {
+            background: var(--secondary-bg);
+            border-radius: 3px;
+        }
+
+        #tab-bar::-webkit-scrollbar-thumb {
+            background: var(--secondary-text);
+            border-radius: 3px;
+            min-width: 24px;
+        }
+
+        .tab {
+            height: 32px;
+            display: flex;
+            align-items: center;
+            padding: 0 8px 0 12px;
+            color: var(--secondary-text);
+            cursor: pointer;
+            background-color: var(--bg-color);
+            border-radius: 12px;
+            margin-right: 2px;
+            min-width: 80px;
+            max-width: 200px;
+            user-select: none;
+            font-size: 14px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            justify-content: space-between;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease-out, background-color 0.2s ease, color 0.2s ease;
+            font-family: 'Tilt Neon', Consolas, 'Courier New', monospace;
+            will-change: transform, opacity;
+            gap: 3px;
+        }
+
+        .tab:first-child {
+            margin-left: 10px;
+        }
+
+        .tab.active {
+            background: var(--hover-color);
+            color: var(--text-color);
+            z-index: 1;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .tab:hover {
+            background-color: var(--hover-color);
+            color: var(--text-color);
+        }
+
+        .tab:hover .tab-close {
+            opacity: 1;
+        }
+
+        .tab:hover .tab-rename {
+            opacity: 1;
+        }
+
+        .tab-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1;
+        }
+
+        .tab-close {
+            opacity: 0.125;
+            margin-left: 0;
+            margin-bottom: 2px;
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+            color: var(--secondary-text);
+            font-size: 14px;
+            position: relative;
+            flex-shrink: 0;
+            will-change: transform, opacity;
+        }
+
+        .tab-close:hover {
+            color: var(--text-color);
+        }
+
+        .tab-close::before {
+            content: "×";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            line-height: 0;
+        }
+
+        .tab-rename {
+            opacity: 0.125;
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+            color: var(--secondary-text);
+            flex-shrink: 0;
+        }
+
+        .tab-rename:hover {
+            color: var(--text-color);
+        }
+
+        .tab-rename svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        #new-tab-btn {
+            background: transparent;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--secondary-text);
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 20px;
+            border-radius: 4px;
+            border: none;
+            margin-bottom: 2px;
+            font-family: 'Tilt Neon', Consolas, 'Courier New', monospace;
+        }
+
+        #new-tab-btn:hover {
+            color: var(--text-color);
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 9999;
+        }
+
+        .toast {
+            padding: 12px 24px 12px 40px;
+            margin: 8px;
+            border-radius: 4px;
+            font-family: 'Tilt Neon', Consolas, 'Courier New', monospace;
+            font-size: 14px;
+            opacity: 0;
+            transform: translateX(50px);
+            filter: blur(8px);
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            position: relative;
+            background-color: #E6E6FA;
+            color: #161616;
+            box-shadow: 0 4px 12px rgba(230, 230, 250, 0.2);
+        }
+
+        .toast::before {
+            content: "";
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            filter: brightness(0.3);
+        }
+
+        .toast.success::before {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23161616'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z'/%3E%3C/svg%3E");
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(0);
+            filter: blur(0);
+        }
+
+        .toast.hide {
+            opacity: 0;
+            transform: translateX(50px);
+            filter: blur(8px);
+        }
+
+        #container {
+            width: 100%;
+            height: calc(100vh - 40px);
+            background: transparent !important; 
+        }
+
+        .monaco-editor {
+            background: var(--bg-color);
+        }
+    </style>
+</head>
+<body>
+    <div id="main-container">
+        <div class="toast-container"></div>
+        <div id="tab-bar">
+            <div id="new-tab-btn">+</div>
+        </div>
+        <div id="container"></div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.33.0/min/vs/loader.min.js"></script>
+    <script type="text/javascript">
+        require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.33.0/min/vs' } });
+
+        let editor, activeTab = null, tabs = [], tabCount = 0;
+        let saveTimeout = null;
+
+        function getNextScriptNumber() {
+            let max = 0;
+            tabs.forEach(tab => {
+                const match = tab.name.match(/^Script\s*(\d+)/i);
+                if (match) {
+                    const num = parseInt(match[1], 10);
+                    if (num > max) max = num;
+                }
+            });
+            return max + 1;
+        }
+
+        function updateMonacoTheme() {
+            if (typeof monaco === 'undefined' || typeof monaco.editor === 'undefined') return;
+
+            const computedStyle = getComputedStyle(document.documentElement);
+            const bgColor = computedStyle.getPropertyValue('--bg-color').trim();
+            const textColor = computedStyle.getPropertyValue('--text-color').trim();
+            const accentColor = computedStyle.getPropertyValue('--accent-color').trim();
+            const secondaryText = computedStyle.getPropertyValue('--secondary-text').trim();
+            const hoverColor = computedStyle.getPropertyValue('--hover-color').trim();
+            const pressedColor = computedStyle.getPropertyValue('--pressed-color').trim();
+            
+            monaco.editor.defineTheme('CustomTheme', {
+                base: 'vs-dark',
+                inherit: true,
+                rules: [
+                    { token: '', foreground: textColor.substring(1) },
+                    { token: 'keyword', foreground: '#569cd6', fontStyle: 'bold' },
+                    { token: 'string', foreground: accentColor.substring(1) },
+                    { token: 'number', foreground: '#b5cea8' },
+                    { token: 'function', foreground: '#dcdcaa' },
+                    { token: 'support.function', foreground: '#dcdcaa' },
+                    { token: 'variable', foreground: textColor.substring(1) },
+                    { token: 'operator', foreground: textColor.substring(1) },
+                    { token: 'delimiter', foreground: textColor.substring(1) },
+                    { token: 'type', foreground: textColor.substring(1) },
+                    { token: 'constant', foreground: '#b5cea8' },
+                    { token: 'identifier', foreground: textColor.substring(1) },
+                    { token: 'entity.name.function', foreground: '#dcdcaa' },
+                    { token: 'punctuation', foreground: textColor.substring(1) },
+                    { token: 'library', foreground: '#4ec9b0' },
+                    { token: 'constant.language', foreground: '#d8a0df' }
+                ],
+                colors: {
+                    'editor.background': bgColor, 
+                    'editor.foreground': textColor,
+                    'editorLineNumber.foreground': secondaryText,
+                    'editorLineNumber.activeForeground': textColor,
+                    'editorIndentGuide.background': hoverColor,
+                    'editorIndentGuide.activeBackground': accentColor,
+                    'editorSuggestWidget.background': '#2a2a2a',
+                    'editorSuggestWidget.border': '#00000000',
+                    'editorSuggestWidget.foreground': textColor,
+                    'editorSuggestWidget.selectedBackground': hoverColor,
+                    'editorSuggestWidget.highlightForeground': accentColor,
+                    'editor.selectionBackground': '#264f78',
+                    'editor.selectionHighlightBackground': pressedColor,
+                    'scrollbarSlider.background': '#2a2a2a',
+                    'scrollbarSlider.hoverBackground': hoverColor,
+                    'scrollbarSlider.activeBackground': pressedColor,
+                    'editorCursor.foreground': accentColor
+                }
+            });
+
+            if (editor) {
+                monaco.editor.setTheme('CustomTheme');
+            }
+        }
+
+        function showToast(message) {
+            const container = document.querySelector('.toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast success';
+            toast.textContent = message;
+            container.appendChild(toast);
+            toast.offsetHeight;
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => {
+                toast.classList.add('hide');
+                setTimeout(() => container.removeChild(toast), 400);
+            }, 3000);
+        }
+
+        class Tab {
+            constructor(content = `print("Singularity on top!")`, name = null, id = `tab-${Date.now()}`) {
+                this.id = id;
+                this.content = content;
+                // Always ensure .lua extension
+                if (name) {
+                    this.name = name.endsWith('.lua') ? name : name + '.lua';
+                } else {
+                    this.name = `Script ${getNextScriptNumber()}.lua`;
+                }
+                this.element = this.createTabElement();
+            }
+
+            createTabElement() {
+                const tabElement = document.createElement('div');
+                tabElement.className = 'tab tab-enter-animate tab-slide-right';
+                tabElement.innerHTML = `
+                    <span class="tab-name">${this.name}</span>
+                    <div class="tab-rename">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg>
+                    </div>
+                    <span class="tab-close"></span>`;
+                setTimeout(() => {
+                    tabElement.classList.remove('tab-enter-animate', 'tab-slide-right');
+                }, 300);
+
+                const attachEventListeners = () => {
+                    const nameElement = tabElement.querySelector('.tab-name');
+                    const renameElement = tabElement.querySelector('.tab-rename');
+                    const closeElement = tabElement.querySelector('.tab-close');
+
+                    tabElement.addEventListener('click', (e) => {
+                        if (!e.target.classList.contains('tab-close') && !e.target.closest('.tab-rename')) {
+                            activateTab(this);
+                        }
+                    });
+
+                    nameElement.addEventListener('dblclick', () => startRenameProcess());
+
+                    renameElement.addEventListener('click', (event) => {
+                        event.stopPropagation();
+                        activateTab(this);
+                        startRenameProcess();
+                    });
+
+                    closeElement.addEventListener('click', (event) => {
+                        event.stopPropagation();
+                        if (tabs.length > 1) {
+                            closeTab(this);
+                        }
+                    });
+                };
+
+                let renameTimeout = null;
+                const startRenameProcess = () => {
+                    if (renameTimeout) clearTimeout(renameTimeout);
+                    renameTimeout = setTimeout(() => {
+                        const nameElement = tabElement.querySelector('.tab-name');
+                        if (nameElement.tagName === 'INPUT') return;
+                        const inputElement = document.createElement('input');
+                        inputElement.value = this.name.replace(/\.lua$/, ''); // Show without .lua
+                        inputElement.style.cssText = 'width:100%;background:transparent;border:none;color:var(--text-color);outline:none;font-family:"Tilt Neon",Consolas,"Courier New",monospace;font-size:14px;padding:0;box-sizing:border-box;';
+                        nameElement.replaceWith(inputElement);
+                        inputElement.focus();
+                        inputElement.select();
+
+                        const finishRenaming = () => {
+                            let newName = inputElement.value.trim();
+                            if (newName === '') newName = 'Untitled';
+                            if (!newName.endsWith('.lua')) newName += '.lua';
+                            this.name = newName;
+                            const newNameElement = document.createElement('span');
+                            newNameElement.className = 'tab-name';
+                            newNameElement.textContent = this.name;
+                            inputElement.replaceWith(newNameElement);
+                            attachEventListeners();
+                            saveTabsToLocalStorage();
+                            showToast(`Tab Renamed to ${this.name}`);
+                        };
+
+                        inputElement.addEventListener('blur', finishRenaming, { once: true });
+                        inputElement.addEventListener('keydown', (event) => {
+                            if (event.key === 'Enter') finishRenaming();
+                            if (event.key === 'Escape') {
+                                inputElement.value = this.name.replace(/\.lua$/, '');
+                                finishRenaming();
+                            }
+                        }, { once: true });
+                    }, 150);
+                };
+
+                attachEventListeners();
+                return tabElement;
+            }
+        }
+
+        function createNewTab() {
+            const tab = new Tab();
+            tabs.push(tab);
+            const tabBar = document.getElementById('tab-bar');
+            const newTabBtn = document.getElementById('new-tab-btn');
+            tabBar.insertBefore(tab.element, newTabBtn);
+            activateTab(tab);
+            
+            tabBar.scrollLeft = tabBar.scrollWidth;
+            showToast('Tab Created!');
+        }
+
+        function closeTab(tab) {
+            if (tabs.length <= 1) {
+                showToast('Cannot close the last tab!');
+                return;
+            }
+            tab.element.classList.add('tab-fade-out');
+            setTimeout(() => {
+                if (!tabs.includes(tab)) return;
+                const tabIndex = tabs.indexOf(tab);
+                if (tabIndex > -1) {
+                    tabs.splice(tabIndex, 1);
+                    tab.element.remove();
+                    if (tab === activeTab) {
+                        activeTab = null;
+                        if (tabs.length > 0) {
+                            const nextTab = tabs[Math.max(0, tabIndex - 1)];
+                            activateTab(nextTab);
+                        } else {
+                            editor.setValue('');
+                        }
+                    }
+                    saveTabsToLocalStorage();
+                }
+                showToast('Tab Closed!');
+            }, 150);
+        }
+
+        function activateTab(tab) {
+            if (activeTab === tab) return;
+            if (activeTab) {
+                activeTab.element.classList.remove('active');
+                activeTab.content = editor.getValue();
+            }
+            activeTab = tab;
+            tab.element.classList.add('active');
+            editor.setValue(tab.content);
+        }
+
+        function saveTabsToLocalStorage() {
+            if (saveTimeout) clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                const tabData = tabs.map(tab => ({
+                    id: tab.id,
+                    name: tab.name,
+                    content: tab.content
+                }));
+                localStorage.setItem('editorTabs', JSON.stringify(tabData));
+            }, 200);
+        }
+
+        function loadTabsFromLocalStorage() {
+            try {
+                const savedTabs = localStorage.getItem('editorTabs');
+                if (savedTabs) {
+                    const tabData = JSON.parse(savedTabs);
+                    if (Array.isArray(tabData) && tabData.length > 0) {
+                        tabData.forEach(tab => {
+                            if (tab.id && tab.name && tab.content !== undefined) {
+                                const newTab = new Tab(tab.content, tab.name, tab.id); // Will force .lua if missing
+                                tabs.push(newTab);
+                                document.getElementById('tab-bar').insertBefore(newTab.element, document.getElementById('new-tab-btn'));
+                            }
+                        });
+                        if (tabs.length > 0) {
+                            activateTab(tabs[0]);
+                            return;
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error('Failed to load tabs from localStorage:', e);
+            }
+            createNewTab();
+        }
+
+        require(['vs/editor/editor.main'], function () {
+            
+            updateMonacoTheme();
+            require(['vs/basic-languages/lua/lua'], function () {
+                editor = monaco.editor.create(document.getElementById('container'), {
+                    value: '',
+                    language: 'lua',
+                    theme: 'CustomTheme',
+                    fontSize: 15,
+                    fontFamily: "'Tilt Neon', Consolas, 'Courier New', monospace",
+                    folding: true,
+                    dragAndDrop: true,
+                    links: true,
+                    minimap: { enabled: true },
+                    showFoldingControls: 'always',
+                    smoothScrolling: true,
+                    cursorBlinking: 'smooth',
+                    cursorSmoothCaretAnimation: 'on',
+                    foldingHighlight: true,
+                    fontLigatures: true,
+                    formatOnPaste: true,
+                    showDeprecated: true,
+                    suggest: { snippetsPreventQuickSuggestions: false },
+                    padding: { top: 5, left: 0 },
+                    lineNumbers: 'on',
+                    lineNumbersMinChars: 3,
+                    scrollBeyondLastLine: false
+                });
+
+                editor.getModel().updateOptions({ insertSpaces: false });
+                editor.onDidChangeModelContent(() => {
+                    if (activeTab) {
+                        activeTab.content = editor.getValue();
+                        saveTabsToLocalStorage();
+                    }
+                });
+
+                document.getElementById('new-tab-btn').addEventListener('click', createNewTab);
+                loadTabsFromLocalStorage();
+
+                window.onresize = function () {
+                    editor.layout();
+                };
+
+                window.GetText = function () {
+                    return editor.getValue();
+                };
+
+                window.SetText = function (x) {
+                    editor.setValue(String(x));
+                    if (activeTab) {
+                        activeTab.content = editor.getValue();
+                        saveTabsToLocalStorage();
+                    }
+                };
+            });
+
+            setTimeout(() => showToast('Singularity loaded!'), 1500);
+        });
+    </script>
+</body>
+</html>
